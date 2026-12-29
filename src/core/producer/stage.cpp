@@ -120,6 +120,9 @@ struct stage::impl : public std::enable_shared_from_this<impl>
                                   std::vector<int>&                            fetch_background,
                                   std::function<void(int, const layer_frame&)> routesCb)
     {
+        // Wait for any running batch, so that all of its changes land on the same frame
+        std::lock_guard<std::mutex> lock(lock_);
+
         return executor_.invoke([=, this] {
             std::map<int, layer_frame> frames;
             stage_frames               result = {};
